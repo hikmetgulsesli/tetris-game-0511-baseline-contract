@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Tetra-Core - Play</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-primary": "#2d3133",
+                      "on-background": "#e5e2e1",
+                      "outline-variant": "#444749",
+                      "tertiary-container": "#e7e2d9",
+                      "on-tertiary-fixed": "#1d1b16",
+                      "surface-dim": "#131313",
+                      "surface-tint": "#c4c7c9",
+                      "primary": "#ffffff",
+                      "surface-container-lowest": "#0e0e0e",
+                      "surface-container": "#201f1f",
+                      "on-primary-fixed": "#191c1e",
+                      "tertiary-fixed": "#e7e2d9",
+                      "inverse-primary": "#5c5f61",
+                      "primary-container": "#e0e3e5",
+                      "on-tertiary-container": "#67645d",
+                      "on-secondary-container": "#abb9d2",
+                      "on-tertiary": "#32302a",
+                      "outline": "#8e9193",
+                      "tertiary-fixed-dim": "#cbc6bd",
+                      "on-secondary-fixed-variant": "#3a485c",
+                      "on-tertiary-fixed-variant": "#494640",
+                      "primary-fixed-dim": "#c4c7c9",
+                      "surface": "#131313",
+                      "surface-container-low": "#1c1b1b",
+                      "secondary-container": "#3c4a5e",
+                      "surface-container-high": "#2a2a2a",
+                      "error": "#ffb4ab",
+                      "on-secondary": "#233144",
+                      "inverse-surface": "#e5e2e1",
+                      "on-primary-container": "#626567",
+                      "surface-container-highest": "#353535",
+                      "on-surface": "#e5e2e1",
+                      "on-error-container": "#ffdad6",
+                      "surface-variant": "#353535",
+                      "error-container": "#93000a",
+                      "secondary": "#b9c7e0",
+                      "on-surface-variant": "#c4c7c9",
+                      "primary-fixed": "#e0e3e5",
+                      "secondary-fixed-dim": "#b9c7e0",
+                      "on-error": "#690005",
+                      "secondary-fixed": "#d5e3fd",
+                      "surface-bright": "#3a3939",
+                      "background": "#131313",
+                      "on-secondary-fixed": "#0d1c2f",
+                      "inverse-on-surface": "#313030",
+                      "on-primary-fixed-variant": "#444749",
+                      "tertiary": "#ffffff"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "md": "16px",
+                      "sm": "8px",
+                      "xl": "48px",
+                      "lg": "24px",
+                      "control-target": "44px",
+                      "xs": "4px",
+                      "board-width-desktop": "400px",
+                      "board-aspect-ratio": "1:2",
+                      "unit": "4px"
+              },
+              "fontFamily": {
+                      "label-sm": ["JetBrains Mono"],
+                      "body-lg": ["Hanken Grotesk"],
+                      "label-md": ["JetBrains Mono"],
+                      "display": ["Hanken Grotesk"],
+                      "body-md": ["Hanken Grotesk"],
+                      "headline-md": ["Hanken Grotesk"],
+                      "headline-lg": ["Hanken Grotesk"]
+              },
+              "fontSize": {
+                      "label-sm": ["12px", {"lineHeight": "1.4", "letterSpacing": "0.08em", "fontWeight": "500"}],
+                      "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                      "label-md": ["14px", {"lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                      "display": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                      "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                      "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                      "headline-lg": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        /* Custom styles for the board grid */
+        .tetris-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            grid-template-rows: repeat(20, 1fr);
+            gap: 1px;
+            background-color: #334155; /* Grid line color */
+            border: 1px solid #334155;
+        }
+        .tetris-cell {
+            background-color: #000000;
+        }
+        .tetris-cell.t-piece {
+            background-color: #A855F7; /* Purple for T piece */
+            box-shadow: inset 0 0 0 2px rgba(255,255,255,0.2);
+        }
+        .tetris-cell.i-piece {
+            background-color: #06B6D4; /* Cyan for I piece */
+            box-shadow: inset 0 0 0 2px rgba(255,255,255,0.2);
+        }
+        .tetris-cell.filled {
+            background-color: #475569;
+            box-shadow: inset 0 0 0 2px rgba(0,0,0,0.5);
+        }
+        
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(4, 1fr);
+            gap: 1px;
+            background-color: transparent;
+        }
+        .preview-cell {
+            background-color: transparent;
+        }
+        .preview-cell.i-piece {
+            background-color: #06B6D4;
+            box-shadow: inset 0 0 0 2px rgba(255,255,255,0.2);
+        }
+
+        /* Physical button simulation */
+        .control-btn {
+            border-bottom: 2px solid #1c1b1b;
+        }
+        .control-btn:active {
+            border-bottom: 0px;
+            transform: translateY(2px);
+        }
+    </style>
+</head>
+<body class="bg-[#0F172A] text-on-background min-h-screen font-body-md selection:bg-primary selection:text-on-primary overflow-x-hidden">
+<!-- TopAppBar (Mobile Only - Suppressed on Desktop by SideNav) -->
+<header class="md:hidden bg-surface dark:bg-surface text-primary dark:text-primary font-headline-md text-headline-md flex justify-between items-center w-full px-lg h-xl border-b border-outline-variant sticky top-0 z-40">
+<div class="font-display text-display text-primary tracking-tighter text-[24px]">TETRA-CORE</div>
+<div class="flex gap-md">
+<span class="material-symbols-outlined text-primary cursor-pointer hover:bg-surface-container-high transition-colors p-xs rounded">settings</span>
+<span class="material-symbols-outlined text-primary cursor-pointer hover:bg-surface-container-high transition-colors p-xs rounded">help</span>
+<span class="material-symbols-outlined text-primary cursor-pointer hover:bg-surface-container-high transition-colors p-xs rounded">leaderboard</span>
+</div>
+</header>
+<!-- SideNavBar (Desktop Only) -->
+<nav class="hidden lg:flex flex-col fixed left-0 top-0 h-full py-lg bg-surface-container dark:bg-surface-container text-primary dark:text-primary font-label-md text-label-md w-[200px] border-r border-outline-variant z-40">
+<div class="px-lg mb-xl">
+<div class="font-display text-headline-lg text-primary tracking-tighter">TETRA-CORE</div>
+</div>
+<div class="px-lg mb-xl">
+<div class="font-headline-md text-headline-md text-primary truncate">PLAYER_01</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant truncate">Rank: Grandmaster</div>
+</div>
+<ul class="flex flex-col gap-sm px-sm w-full">
+<!-- Active Tab: Play -->
+<li>
+<a class="flex items-center gap-md px-md py-sm bg-secondary-container text-on-secondary-container rounded-lg transition-all duration-200 ease-in-out w-full" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">videogame_asset</span>
+<span>Play</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-highest rounded-lg transition-all duration-200 ease-in-out w-full" href="#">
+<span class="material-symbols-outlined">monitoring</span>
+<span>Stats</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-highest rounded-lg transition-all duration-200 ease-in-out w-full" href="#">
+<span class="material-symbols-outlined">keyboard</span>
+<span>Controls</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container-highest rounded-lg transition-all duration-200 ease-in-out w-full" href="#">
+<span class="material-symbols-outlined">person</span>
+<span>Profile</span>
+</a>
+</li>
+</ul>
+</nav>
+<!-- Main Content Canvas -->
+<main class="lg:ml-[200px] min-h-screen flex flex-col md:flex-row justify-center items-start md:items-center p-md lg:p-xl gap-lg pb-[100px] md:pb-xl">
+<!-- Left Side: Hold & Empty Space (Desktop Symmetrical Layout) -->
+<aside class="hidden md:flex flex-col gap-lg w-[150px] items-end justify-start h-[800px] pt-[100px]">
+<!-- Hold Container (Level 1 Surface) -->
+<div class="bg-[#111827] border border-[#334155] p-md flex flex-col items-center gap-sm w-full">
+<h3 class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest w-full text-center">Hold</h3>
+<div class="w-[80px] h-[80px] preview-grid">
+<!-- Empty for now, but ready for a piece -->
+<div class="preview-cell"></div><div class="preview-cell"></div><div class="preview-cell"></div><div class="preview-cell"></div>
+<div class="preview-cell"></div><div class="preview-cell"></div><div class="preview-cell"></div><div class="preview-cell"></div>
+<div class="preview-cell"></div><div class="preview-cell"></div><div class="preview-cell"></div><div class="preview-cell"></div>
+<div class="preview-cell"></div><div class="preview-cell"></div><div class="preview-cell"></div><div class="preview-cell"></div>
+</div>
+</div>
+</aside>
+<!-- Center: Game Board Wrapper -->
+<div class="flex flex-col items-center w-full md:w-auto relative">
+<!-- Mobile specific top info (Hidden on Desktop) -->
+<div class="md:hidden flex justify-between w-full max-w-[400px] mb-md gap-sm">
+<div class="bg-[#111827] border border-[#334155] p-sm flex-1 flex flex-col items-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant">SCORE</span>
+<span class="font-headline-md text-headline-md text-primary">12,500</span>
+</div>
+<div class="bg-[#111827] border border-[#334155] p-sm w-[80px] flex flex-col items-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant">NEXT</span>
+<div class="w-[40px] h-[40px] preview-grid mt-xs">
+<div class="preview-cell"></div><div class="preview-cell"></div><div class="preview-cell"></div><div class="preview-cell"></div>
+<div class="preview-cell i-piece"></div><div class="preview-cell i-piece"></div><div class="preview-cell i-piece"></div><div class="preview-cell i-piece"></div>
+<div class="preview-cell"></div><div class="preview-cell"></div><div class="preview-cell"></div><div class="preview-cell"></div>
+<div class="preview-cell"></div><div class="preview-cell"></div><div class="preview-cell"></div><div class="preview-cell"></div>
+</div>
+</div>
+</div>
+<!-- The Game Board (Level 0/Base with Level 1 border) -->
+<div class="w-full max-w-[400px] md:w-board-width-desktop aspect-[1/2] tetris-grid relative">
+<!-- Generating 200 cells for the 10x20 grid -->
+<!-- Row 1-4: Empty -->
+<!-- Repeating empty cells... -->
+<script>
+                    // Quick inline script just to generate the DOM nodes for the visual representation without copy-pasting 200 divs
+                    // This is purely for static HTML structure generation to keep file size manageable while showing the grid.
+                    document.write(Array(40).fill('<div class="tetris-cell"></div>').join(''));
+                    
+                    // Row 5: The falling T piece (center)
+                    document.write('<div class="tetris-cell"></div><div class="tetris-cell"></div><div class="tetris-cell"></div>');
+                    document.write('<div class="tetris-cell t-piece"></div><div class="tetris-cell t-piece"></div><div class="tetris-cell t-piece"></div>');
+                    document.write('<div class="tetris-cell"></div><div class="tetris-cell"></div><div class="tetris-cell"></div><div class="tetris-cell"></div>');
+                    
+                    // Row 6: T piece bottom part
+                    document.write('<div class="tetris-cell"></div><div class="tetris-cell"></div><div class="tetris-cell"></div><div class="tetris-cell"></div>');
+                    document.write('<div class="tetris-cell t-piece"></div>');
+                    document.write('<div class="tetris-cell"></div><div class="tetris-cell"></div><div class="tetris-cell"></div><div class="tetris-cell"></div><div class="tetris-cell"></div>');
+                    
+                    // Row 7-18: Mostly empty, maybe some scattered blocks at the bottom
+                    document.write(Array(100).fill('<div class="tetris-cell"></div>').join(''));
+                    
+                    // Bottom 4 rows: filled garbage blocks to show some state
+                    let bottomRows = '';
+                    for(let i=0; i<40; i++) {
+                        // random looking distribution
+                        if([2, 5, 8, 12, 14, 17, 21, 25, 29, 31, 34, 38].includes(i)) {
+                            bottomRows += '<div class="tetris-cell"></div>'; // empty gaps
+                        } else {
+                            bottomRows += '<div class="tetris-cell filled"></div>'; // filled
+                        }
+                    }
+                    document.write(bottomRows);
+                </script>
+</div>
+</div>
+<!-- Right Side: Stats & Next Piece (Desktop Symmetrical Layout) -->
+<aside class="hidden md:flex flex-col gap-lg w-[150px] items-start justify-start h-[800px] pt-[100px]">
+<!-- Next Piece Container (Level 1 Surface) -->
+<div class="bg-[#111827] border border-[#334155] p-md flex flex-col items-center gap-sm w-full">
+<h3 class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest w-full text-center">Next</h3>
+<div class="w-[80px] h-[80px] preview-grid">
+<!-- I Piece (Cyan) -->
+<div class="preview-cell"></div><div class="preview-cell"></div><div class="preview-cell"></div><div class="preview-cell"></div>
+<div class="preview-cell i-piece"></div><div class="preview-cell i-piece"></div><div class="preview-cell i-piece"></div><div class="preview-cell i-piece"></div>
+<div class="preview-cell"></div><div class="preview-cell"></div><div class="preview-cell"></div><div class="preview-cell"></div>
+<div class="preview-cell"></div><div class="preview-cell"></div><div class="preview-cell"></div><div class="preview-cell"></div>
+</div>
+</div>
+<!-- Stats Container (Level 1 Surface) -->
+<div class="bg-[#111827] border border-[#334155] p-md flex flex-col gap-md w-full">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Score</span>
+<span class="font-headline-md text-headline-md text-primary">12,500</span>
+</div>
+<div class="w-full h-px bg-outline-variant"></div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Level</span>
+<span class="font-headline-md text-headline-md text-primary">10</span>
+</div>
+<div class="w-full h-px bg-outline-variant"></div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Lines</span>
+<span class="font-headline-md text-headline-md text-primary">45</span>
+</div>
+</div>
+</aside>
+</main>
+<!-- Bottom Controls (Mobile/Tablet Only) -->
+<div class="lg:hidden fixed bottom-[60px] left-0 w-full px-md flex justify-center pb-md z-30">
+<div class="w-full max-w-[400px] flex justify-between gap-sm">
+<!-- Left Group -->
+<div class="flex gap-xs">
+<button class="control-btn bg-surface-container-high text-on-surface w-[60px] h-[60px] flex items-center justify-center rounded active:bg-secondary-container">
+<span class="material-symbols-outlined text-[32px]">arrow_left</span>
+</button>
+<button class="control-btn bg-surface-container-high text-on-surface w-[60px] h-[60px] flex items-center justify-center rounded active:bg-secondary-container">
+<span class="material-symbols-outlined text-[32px]">arrow_right</span>
+</button>
+</div>
+<!-- Center Group -->
+<div class="flex gap-xs">
+<button class="control-btn bg-surface-container-high text-on-surface w-[60px] h-[60px] flex items-center justify-center rounded active:bg-secondary-container">
+<span class="material-symbols-outlined text-[32px]">rotate_right</span>
+</button>
+</div>
+<!-- Right Group -->
+<div class="flex gap-xs">
+<button class="control-btn bg-surface-container-high text-on-surface w-[60px] h-[60px] flex items-center justify-center rounded active:bg-secondary-container">
+<span class="material-symbols-outlined text-[32px]">arrow_drop_down</span>
+</button>
+<button class="control-btn bg-primary text-on-primary w-[60px] h-[60px] flex items-center justify-center rounded active:bg-primary-container">
+<span class="material-symbols-outlined text-[32px]">keyboard_double_arrow_down</span>
+</button>
+</div>
+</div>
+</div>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="lg:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-md pb-sm h-control-target bg-surface-container-low dark:bg-surface-container-low text-primary dark:text-primary font-label-sm text-label-sm border-t border-outline-variant">
+<!-- Active Tab: Game -->
+<a class="flex flex-col items-center justify-center bg-primary text-on-primary rounded-full p-sm active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">grid_view</span>
+<span class="hidden">Game</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant p-sm hover:text-primary active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined">emoji_events</span>
+<span class="hidden">Rank</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant p-sm hover:text-primary active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined">settings_input_component</span>
+<span class="hidden">Keys</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant p-sm hover:text-primary active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined">menu</span>
+<span class="hidden">Menu</span>
+</a>
+</nav>
+</body></html>
